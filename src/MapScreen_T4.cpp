@@ -515,6 +515,19 @@ void MapScreen_T4::fillScreen(int colour)
 
 void MapScreen_T4::writeMapTitleToSprite(TFT_eSprite& sprite, const MapScreen_ex::geo_map& map)
 {
+  // Live APDS9960 display, immediately below the map scale.
+  if (_colourSensorTestEnabled)
+  {
+    const int16_t lightX = getTFTWidth() - 500;
+    const int16_t lightY = 100;
+    sprite.fillRect(lightX, lightY, 500, 300,
+                    sprite.color565(_lightRed, _lightGreen, _lightBlue));
+    sprite.setTextSize(1);
+    sprite.setTextColor(TFT_BLACK);
+    sprite.setCursor(lightX + 390, lightY + 200);
+    sprite.printf("%u", _lightRaw);
+  }
+
   #define TFT_DARKERORANGE      0x82C0      /* 128, 90,   0 */
   #define TFT_DARKORANGE        0xC420      /* 192, 135,   0 */
 

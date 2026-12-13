@@ -2,6 +2,7 @@
 #define MAPSCREEN_T4_H
 
 #include <MapScreen_ex.h>
+#include <TFT_eSPI.h>
 
 #include "NavigationWaypoints.h"
 
@@ -24,6 +25,12 @@ class MapScreen_T4 : public MapScreen_ex
 
         float _temperature = 0.0;
         float _humidity = 0.0;
+        uint8_t _lightRed = 0;
+        uint8_t _lightGreen = 0;
+        uint8_t _lightBlue = 0;
+        uint8_t _lightPercent = 0;
+        uint16_t _lightRaw = 0;
+        bool _colourSensorTestEnabled = false;
         float _lidarDistance = 0.0;
         float _prevLidarDistance = 0.0;
         float _depth = 0.0;
@@ -140,6 +147,36 @@ class MapScreen_T4 : public MapScreen_ex
         {
             _temperature = goProCaseTemperature;
             _humidity = goProCaseHumidity;
+        }
+
+        void setLight(uint8_t red, uint8_t green, uint8_t blue, uint8_t percent, uint16_t raw)
+        {
+            _lightRed = red;
+            _lightGreen = green;
+            _lightBlue = blue;
+            _lightPercent = percent > 100 ? 100 : percent;
+            _lightRaw = raw;
+
+            if (!_colourSensorTestEnabled)
+                return;
+
+            // Update immediately; normal map redraws are paced by incoming
+            // navigation messages and can otherwise lag behind the sensor.
+            TFT_eSprite& sprite = getCompositeSprite();
+            const int16_t lightX = getTFTWidth() - 500;
+            const int16_t lightY = 100;
+            sprite.fillRect(lightX, lightY, 500, 300,
+                            sprite.color565(_lightRed, _lightGreen, _lightBlue));
+            sprite.setTextSize(1);
+            sprite.setTextColor(TFT_BLACK);
+            sprite.setCursor(lightX + 390, lightY + 200);
+            sprite.printf("%u", _lightRaw);
+            copyCompositeSpriteToDisplay();
+        }
+
+        void setColourSensorTestEnabled(bool enabled)
+        {
+            _colourSensorTestEnabled = enabled;
         }
 
         void setDepth(float depth) { _depth = depth; }
